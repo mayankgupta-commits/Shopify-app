@@ -3,20 +3,26 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 class Shop extends Model
 {
-    //
+    
     protected $fillable = [
         'domain',
+        'shopify_shop_id',
         'access_token',
-        'shop_name',
+        'name',
         'email',
-        'password'
+        'currency',
+        'plan',
+        'is_active',
+        'isntalled_at',
+        'uninstalled_at',
     ];
+
     public function user(){
         return $this->hasMany(User::class);
     }
+    
     public function order(){
         return $this->hasMany(Order::class);
     }

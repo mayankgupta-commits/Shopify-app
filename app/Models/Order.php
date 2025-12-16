@@ -9,8 +9,11 @@ class Order extends Model
     //
     protected $fillable=[
         'shop_id',
-        'order_id',
-        'payload'
+        'shopify_order_id',
+        'payload',
+        'total_price',
+        'currency',
+        'status'
     ];
     public function shop(){
         return $this->belongsTo(Shop::class);

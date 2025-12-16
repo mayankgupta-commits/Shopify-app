@@ -20,14 +20,15 @@ class WebhookController extends Controller
     {
         $shop = $request->shop;
         $payload = $request->all();
-        Log::info("Webhook: Product Created", [
+        Log::info("Product Webhook Created", [
             'data' => $request->all()
         ]);
+        $data = json_decode($request->getContent(), true);
         event(new ProductWebhookReceived(
             $shop->id,
-            $payload
+            $data
         ));
-        \Log::info("Event dispatched for shop {$shop->id}");
+        Log::info("Event dispatched for shop {$shop->id}");
 
         return response('OK', 200);
     }
@@ -36,8 +37,25 @@ class WebhookController extends Controller
     {
         $shop = $request->shop;
         $payload = $request->all();
+         Log::info("Order Webhook Created", [
+            'data' => $request->all()
+        ]);
 
-        $this->orders->saveFromWebhook($shop, $payload);
+        try{
+            $this->orders->saveFromWebhook($shop, $payload);
+            
+            Log::info('Order saved successfully', [
+                'shopify_order_id' => $payload['id']
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Ordeer webhook failed', [
+                'error' => $e->getMessage,
+                'payload' => $payload
+            ]);
+
+
+            throw $e;
+        }
 
         return response('OK', 200);
     }

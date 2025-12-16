@@ -15,6 +15,7 @@ class ShopService
     {
         return Shop::updateOrCreate(
             ['domain' => $domain],
+            ['email'],
             array_merge(['access_token' => $accessToken], $data)
         );
     }

@@ -10,15 +10,14 @@ return new class extends Migration
     {
         Schema::create('shops', function (Blueprint $table) {
             $table->id();
-
-            $table->string('shop_id')->nullable(); // Shopify numeric ID
-            $table->string('domain')->unique();    // example: mystore.myshopify.com
-            $table->string('name')->nullable();    // store name
+            $table->unsignedBigInteger('shopify_shop_id')->nullable();
+            $table->string('domain')->unique();    
+            $table->string('name')->nullable();    
             $table->string('email')->nullable();
 
-            $table->string('access_token');        // permanent token
+            $table->string('access_token');        
             $table->string('currency')->nullable();
-            $table->string('plan')->nullable();    // basic, plus, etc.
+            $table->string('plan')->nullable();    
 
             $table->boolean('is_active')->default(true);
 

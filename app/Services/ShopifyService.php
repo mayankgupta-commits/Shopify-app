@@ -2,12 +2,13 @@
 
 namespace App\Services;
 
+use App\Models\Shop;
 use PHPShopify\ShopifySDK;
 use PHPShopify\AuthHelper;
 
 class ShopifyService
 {
-    public function clientFor($shop)
+    public function clientFor(Shop $shop)
 {
     
     ShopifySDK::config([

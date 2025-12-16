@@ -1,9 +1,9 @@
 <?php
 
 use Illuminate\Support\Str;
-use Pdo\Mysql; // ✅ Required for PHP 8.5
+//use Pdo\Mysql; // ✅ Required for PHP 8.5
 
-
+//use PDO;
 return [
 
     'default' => env('DB_CONNECTION', 'sqlite'),
@@ -37,9 +37,11 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
-            'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'), // ✅ FIXED
-            ]) : [],
+            'options' => extension_loaded('pdo_mysql')
+    ? array_filter([
+        PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+    ])
+    : [],
         ],
 
         'mariadb' => [
@@ -57,9 +59,11 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
-            'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'), // ✅ FIXED
-            ]) : [],
+           'options' => extension_loaded('pdo_mysql')
+    ? array_filter([
+        PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+    ])
+    : [],
         ],
 
         'pgsql' => [

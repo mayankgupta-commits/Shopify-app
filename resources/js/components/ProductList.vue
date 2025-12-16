@@ -1,46 +1,148 @@
 <template>
-  <div>
-    <h2>Debug Product Listener</h2>
+  <v-container class="mt-10" max-width="1200px">
 
-    <div v-if="messages.length === 0">
-      No messages received yet...
-    </div>
+    <!-- Empty State -->
+    <v-alert
+      v-if="products.length === 0"
+      type="info"
+      variant="tonal"
+      icon="mdi-package-variant"
+    >
+      No products received yet...
+    </v-alert>
 
-    <div v-for="(msg, index) in messages" :key="index" class="pa-3 ma-2" style="border:1px solid #ccc;">
-      <strong>Message {{ index + 1 }}</strong>
-      <pre>{{ msg }}</pre>
-    </div>
-  </div>
+    <!-- Vuetify Grid -->
+    <v-row v-else dense>
+
+      <v-col
+        v-for="(product, index) in products"
+        :key="index"
+        cols="12"
+        sm="6"
+        md="4"
+        lg="3"
+      >
+        <v-card elevation="4" rounded="lg" class="product-card">
+
+          <v-card-title class="text-subtitle-1 font-weight-medium">
+            🛍 {{ product.title }}
+          </v-card-title>
+
+          <v-divider />
+
+          <v-card-text class="text-body-2">
+
+            <div class="info-row">
+              <strong>ID:</strong> {{ product.id }}
+            </div>
+
+            <div class="info-row">
+              <strong>Vendor:</strong> {{ product.vendor }}
+            </div>
+
+            <div class="info-row">
+              <strong>Status:</strong>
+              <v-chip
+                size="x-small"
+                color="green"
+                v-if="product.status === 'active'"
+                class="ml-1"
+              >
+                {{ product.status }}
+              </v-chip>
+              <span v-else>{{ product.status }}</span>
+            </div>
+
+            <div class="info-row">
+              <strong>Created:</strong> {{ product.created_at }}
+            </div>
+
+            <!-- Variants -->
+            <div
+              v-if="product.variants?.length"
+              class="variant-box"
+            >
+              <div class="variant-title">Variants</div>
+
+              <div
+                v-for="(variant, vIndex) in product.variants"
+                :key="vIndex"
+                class="variant-item"
+              >
+                ₹{{ variant.price }} · {{ variant.inventory_policy }}
+              </div>
+            </div>
+
+          </v-card-text>
+
+        </v-card>
+      </v-col>
+
+    </v-row>
+  </v-container>
 </template>
 
 <script>
 export default {
-  name: "ProductListDebug",
+  name: "ProductEventListener",
 
   data() {
     return {
-      messages: [],
-      echoAttached: false,
-    }
+      products: [],
+    };
   },
 
- mounted() {
-    console.log("Debug component mounted. shopId:", window.shopId);
-
+  mounted() {
     const channelName = `shop.${window.shopId}`;
-    console.log("Subscribing to channel:", channelName);
 
-    let channel = window.Echo.private(channelName);
+    window.Echo.private(channelName)
+      .listen('.product.created', (event) => {
+        const exists = this.products.find(p => p.id === event.product.id);
+        if (!exists) {
+          this.products.unshift(event.product);
+        }
 
-    console.log("Channel object: ", channel);
-
-    channel.listen('.product.created', (event) => {
-        console.log("🔥 EVENT RECEIVED:", event);
-        this.messages.push(JSON.stringify(event, null, 2));
-    });
-
-    console.log("Listener attached for '.product.created'");
-}
-
+      });
+  }
 }
 </script>
+
+<style scoped>
+.product-card {
+  height: 100%;
+}
+
+.info-row {
+  margin-bottom: 6px;
+}
+
+.variant-box {
+  margin-top: 10px;
+  padding: 6px;
+  background: #f7f7f7;
+  border-radius: 6px;
+}
+
+.variant-title {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.variant-item {
+  font-size: 13px;
+  color: #555;
+}
+
+pre {
+  font-size: 11px;
+  background: #f5f5f5;
+  padding: 8px;
+  border-radius: 4px;
+  overflow: auto;
+}
+
+strong {
+  font-weight: 600;
+}
+</style>

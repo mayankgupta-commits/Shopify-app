@@ -5,10 +5,12 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Support\Facades\Log;
 
+//check if webhook truly comes from shopify or fake
 class VerifyShopifyHmac
 {
     public function handle($request, Closure $next)
     {
+        
         $hmac = $request->hmac;
         $data = $request->except(['hmac', 'signature']);
 
@@ -20,6 +22,8 @@ class VerifyShopifyHmac
             Log::warning("Invalid HMAC attempted", ['ip'=>$request->ip()]);
             return response("Unauthorized request - HMAC verification failed", 401);
         }
+
+        Log::info('Shopify Webhook signature verified'); 
 
         return $next($request);
     }

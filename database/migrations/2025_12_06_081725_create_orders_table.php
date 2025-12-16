@@ -11,19 +11,15 @@ return new class extends Migration
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('shop_id')->nullable();
-            $table->string('shopify_order_id')->nullable();
-            $table->string('name')->nullable();
-            $table->string('email')->nullable();
+            $table->unsignedBigInteger('shopify_order_id')->nullable();
             $table->decimal('total_price', 10, 2)->nullable();
             $table->string('currency')->nullable();
-            $table->string('financial_status')->nullable();   // underscore, not space
-            $table->string('fulfillment_status')->nullable();
-            
+            $table->string('status')->nullable();   
             $table->json('raw_payload')->nullable();
             $table->timestamps();
-
             
             $table->foreign('shop_id')->references('id')->on('shops')->onDelete('cascade');
+            $table->unique(['shop_id', 'shopify_order_id']);
         });
     }
 

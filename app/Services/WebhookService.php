@@ -2,12 +2,17 @@
 
 namespace App\Services;
 
+use App\Models\Shop;
+use App\Services\ShopifyService;
+use Illuminate\Facades\Log;
+
 class WebhookService
 {
     protected $shopifyService;
 
     protected $topics = [
         'products/create',
+        'orders/create',
         
     ];
 
@@ -16,20 +21,28 @@ class WebhookService
         $this->shopifyService = $shopifyService;
     }
 
-    public function registerAll($shop)
+    public function registerAll(Shop $shop)
     {
+        
+        Log::debug("Going to regter hooks for $shop->id");
         $client = $this->shopifyService->clientFor($shop);
         $existing = $client->Webhook->get();
 
         foreach ($this->topics as $topic) {
+            Log::debug("Going to regter topic for  $topic");
+
             $url = secure_url("/webhooks/{$this->pathFromTopic($topic)}");
 
             if (!$this->exists($existing, $topic, $url)) {
-                $client->Webhook->post([
+                $subscribeResponse = $client->Webhook->post([
                     'topic' => $topic,
                     'address' => $url,
                     'format' => 'json'
                 ]);
+                Log::debug("Subscription topic response is "  . json_encode($subscribeResponse));
+            } else {
+                Log::debug("Skipping topic $topic as it is already subscribed");
+
             }
         }
     }
